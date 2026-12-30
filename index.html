@@ -1038,6 +1038,17 @@ html:has(dialog.h-dlg[open]){overflow:hidden}
 .h-or-mini .or-name strong{font-size:3cqw}.h-or-mini .or-name small{font-size:2cqw}
 .h-or-mini .or-pct{font-size:2.5cqw}.h-or-mini .or-pct b{font-size:4.4cqw}
 </style>
+<style id="a-polish-style">
+/* Penambahbaikan sahaja: susunan, warna dan ayat asal kekal. */
+html{overflow-x:visible}body{margin:0;overflow-x:clip}
+#nav.scrolled{background:rgba(6,21,47,.95)}
+.a-prog{position:fixed;z-index:55;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;transform:scaleX(0);transform-origin:0 0;background:linear-gradient(90deg,var(--cyan),var(--gold));pointer-events:none}
+.h-steps li{transition:border-color .4s,box-shadow .4s}
+.h-steps li .h-step-ic{transition:background .4s,color .4s}
+.h-steps li.a-on .h-step-ic{background:var(--cyan);color:var(--h-navy)}
+@media(min-width:641px){.h-steps li.a-on{border-color:var(--cyan);box-shadow:0 14px 40px -18px rgba(24,201,232,.8)}}
+@media(max-width:640px){#top .h-feats li,.h-foot-legal p{padding-right:52px}}
+</style>
 <style id="zs-music-style">
 /* ---------- ZiminStore Music: isolated floating player (all classes prefixed zsm-) ----------
    Sits bottom-right, stacked ABOVE the WhatsApp button; z-index below the portal (1000)
@@ -2751,6 +2762,28 @@ if(sb && (zsAuthReturn.error || zsAuthReturn.code)){
 }
 </script>
 
+<script id="a-polish-script">
+/* Gerakan skrol. Berasingan daripada portal; jika gagal, laman tetap berfungsi seperti biasa. */
+(()=>{
+const bar=document.createElement('div');bar.className='a-prog';bar.setAttribute('aria-hidden','true');document.body.append(bar);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,$$=q=>[...document.querySelectorAll(q)];
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ez=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+const lap=document.querySelector('.h-laptop'),vis=document.querySelector('.h-visual'),steps=$$('.h-steps li');
+const G=[['.h-price',60,.94],['.h-sample',60,.94],['.h-amt strong',0,.7],['.h-sample .h-or-src li',26,1],['.h-sec-head',40,.96],['.h-steps li',50,.95],['.faq-side',40,1],['.faq details',34,1],['.h-band',40,.9]].flatMap(([q,y,s])=>$$(q).map((e,i)=>({e,y,s,d:/ li|details/.test(q)?i*22:0})));
+let vh,vw,vt,cur=scrollY,last='';
+const topOf=e=>{let y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y};
+const size=()=>{vh=innerHeight;vw=innerWidth;G.forEach(g=>g.t=topOf(g.e));vt=topOf(vis)+vis.offsetHeight/2;last=''};
+const draw=()=>{const y=cur,m=document.documentElement.scrollHeight-vh;bar.style.transform=`scaleX(${m>0?cl(scrollY/m):0})`;
+ steps.forEach(e=>e.classList.toggle('a-on',e.getBoundingClientRect().top<vh*.72));
+ if(still)return;
+ const p=ez(vw>1060?cl(y/(vh*.55)):cl((y+vh-vt+vh*.12)/(vh*.5)));
+ lap.style.transform=`perspective(1400px) rotateY(${mix(-16,0,p)}deg) rotateX(${mix(5,0,p)}deg) rotate(${mix(-2,0,p)}deg) scale(${mix(1,vw>1060?1.14:1.05,p)})`;
+ G.forEach(g=>{const v=ez(cl((y+vh-g.t-g.d)/(vh*.32)));g.e.style.opacity=v;g.e.style.transform=v==1?'':`translateY(${(1-v)*g.y}px) scale(${mix(g.s,1,v)})`})};
+const tick=()=>{const was=cur;cur=Math.abs(scrollY-cur)<.5?scrollY:cur+(scrollY-cur)*.18;if(was!==cur&&cur===scrollY)setTimeout(()=>dispatchEvent(new Event('scroll')),60);const k=cur+'|'+vw+'|'+document.body.offsetHeight;if(k!==last){if(last&&last.split('|')[2]!=document.body.offsetHeight){size()}last=k;draw()}requestAnimationFrame(tick)};
+document.querySelector('.h-amt strong').style.cssText='display:inline-block;transform-origin:0 100%';
+size();addEventListener('resize',size);document.fonts?.ready.then(size);tick();
+})();
+</script>
 <script id="zs-music-script">
 /* ============================================================
    ZiminStore Music: isolated background music player.
